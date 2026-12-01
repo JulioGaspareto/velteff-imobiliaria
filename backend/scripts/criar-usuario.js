@@ -8,18 +8,37 @@ const { lerSoLetras, lerEmail } = require('../src/utils/validacao');
 const PAPEIS = ['admin', 'corretor'];
 
 function perguntarEscondido(pergunta) {
-  return new Promise((resolver) => {
-    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
-    rl.stdoutMuted = false;
-    rl._writeToOutput = (texto) => {
-      if (!rl.stdoutMuted || texto.includes(pergunta)) rl.output.write(texto);
-    };
-    rl.question(pergunta, (resposta) => {
-      rl.close();
+  return new Promise((resolver, rejeitar) => {
+    const entrada = process.stdin;
+    let senha = '';
+
+    const encerrar = () => {
+      entrada.removeListener('data', aoDigitar);
+      entrada.setRawMode(false);
+      entrada.pause();
       process.stdout.write('\n');
-      resolver(resposta);
-    });
-    rl.stdoutMuted = true;
+    };
+
+    const aoDigitar = (pedaco) => {
+      for (const tecla of pedaco) {
+        if (tecla === '\r' || tecla === '\n') {
+          encerrar();
+          return resolver(senha);
+        }
+        if (tecla === '\u0003') {
+          encerrar();
+          return rejeitar(new Error('Cancelado.'));
+        }
+        if (tecla === '\u007f' || tecla === '\b') senha = senha.slice(0, -1);
+        else if (tecla >= ' ') senha += tecla;
+      }
+    };
+
+    process.stdout.write(pergunta);
+    entrada.setEncoding('utf8');
+    entrada.setRawMode(true);
+    entrada.resume();
+    entrada.on('data', aoDigitar);
   });
 }
 
