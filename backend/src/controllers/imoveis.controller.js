@@ -1,10 +1,18 @@
 const service = require('../services/imoveis.service');
+const { detectarTipoImagem, salvarImagens, apagarImagens } = require('../utils/arquivos');
+const {
+  FINALIDADES,
+  TIPOS,
+  lerTexto,
+  lerSoLetras,
+  lerOpcao,
+  lerDecimal,
+  lerInteiro,
+} = require('../utils/validacao');
 
-const FINALIDADES = ['aluguel', 'venda'];
-const TIPOS = ['apartamento', 'casa', 'cobertura', 'terreno', 'comercial'];
 const CAMPOS_NUMERICOS = ['precoMin', 'precoMax', 'quartos', 'banheiros', 'vagas'];
 
-function lerTexto(valor, nome, erros) {
+function lerFiltroTexto(valor, nome, erros) {
   if (valor === undefined || valor === '') return undefined;
   if (typeof valor !== 'string' || valor.trim().length > 80) {
     erros.push(`${nome} inválido`);
@@ -13,7 +21,7 @@ function lerTexto(valor, nome, erros) {
   return valor.trim();
 }
 
-function lerNumero(valor, nome, erros) {
+function lerFiltroNumero(valor, nome, erros) {
   if (valor === undefined || valor === '') return undefined;
   const numero = Number(valor);
   if (typeof valor !== 'string' || !Number.isFinite(numero) || numero < 0) {
@@ -39,11 +47,11 @@ async function listar(req, res, next) {
       else filtros.tipo = tipo;
     }
 
-    filtros.cidade = lerTexto(cidade, 'cidade', erros);
-    filtros.bairro = lerTexto(bairro, 'bairro', erros);
+    filtros.cidade = lerFiltroTexto(cidade, 'cidade', erros);
+    filtros.bairro = lerFiltroTexto(bairro, 'bairro', erros);
 
     for (const campo of CAMPOS_NUMERICOS) {
-      filtros[campo] = lerNumero(req.query[campo], campo, erros);
+      filtros[campo] = lerFiltroNumero(req.query[campo], campo, erros);
     }
 
     if (
@@ -85,4 +93,60 @@ async function buscarPorId(req, res, next) {
   }
 }
 
-module.exports = { listar, buscarPorId };
+function validarImovel(corpo, erros) {
+  return {
+    titulo: lerTexto(corpo, 'titulo', 'título', { min: 5, max: 60, obrigatorio: true }, erros),
+    finalidade: lerOpcao(corpo, 'finalidade', 'finalidade', FINALIDADES, erros),
+    tipo: lerOpcao(corpo, 'tipo', 'tipo', TIPOS, erros),
+    preco: lerDecimal(corpo, 'preco', 'preço', { maximo: 9999999999.99, obrigatorio: true }, erros),
+    bairro: lerSoLetras(corpo, 'bairro', 'bairro', { max: 80 }, erros),
+    cidade: lerSoLetras(corpo, 'cidade', 'cidade', { max: 80 }, erros),
+    quartos: lerInteiro(corpo, 'quartos', 'quartos', { maximo: 50, padrao: 0 }, erros),
+    banheiros: lerInteiro(corpo, 'banheiros', 'banheiros', { maximo: 50, padrao: 0 }, erros),
+    vagas: lerInteiro(corpo, 'vagas', 'vagas', { maximo: 50, padrao: 0 }, erros),
+    area: lerDecimal(corpo, 'area', 'área', { maximo: 999999.99 }, erros),
+    descricao: lerTexto(corpo, 'descricao', 'descrição', { min: 1, max: 1000 }, erros),
+    corretorId: lerInteiro(corpo, 'corretorId', 'corretor', { minimo: 1, maximo: 2147483647 }, erros),
+  };
+}
+
+function validarFotos(arquivos, erros) {
+  if (arquivos.length === 0) {
+    erros.push('envie pelo menos 1 foto do imóvel');
+    return [];
+  }
+
+  return arquivos.map((arquivo, indice) => {
+    const extensao = detectarTipoImagem(arquivo.buffer);
+    if (!extensao) erros.push(`a foto ${indice + 1} não é uma imagem JPG, PNG ou WebP válida`);
+    return { buffer: arquivo.buffer, extensao };
+  });
+}
+
+async function criar(req, res, next) {
+  let salvos = [];
+
+  try {
+    const erros = [];
+    const dados = validarImovel(req.body || {}, erros);
+    const fotos = validarFotos(req.files || [], erros);
+
+    if (erros.length > 0) {
+      return res.status(400).json({ erro: 'Dados inválidos', detalhes: erros });
+    }
+
+    salvos = await salvarImagens(fotos);
+    const urls = salvos.map((nome) => `/uploads/${nome}`);
+    const criado = await service.criar(dados, urls, req.usuario.id);
+
+    res.status(201).location(`/api/imoveis/${criado.id}`).json(criado);
+  } catch (erro) {
+    await apagarImagens(salvos);
+    if (erro.code === '23503') {
+      return res.status(400).json({ erro: 'Corretor informado não existe' });
+    }
+    next(erro);
+  }
+}
+
+module.exports = { listar, buscarPorId, criar };

@@ -72,4 +72,55 @@ async function buscarPorId(id) {
   return { ...rows[0], fotos: fotos.rows };
 }
 
-module.exports = { listar, buscarPorId };
+async function criar(dados, urlsFotos, usuarioId) {
+  const cliente = await pool.connect();
+
+  try {
+    await cliente.query('BEGIN');
+
+    const { rows } = await cliente.query(
+      `
+      INSERT INTO imoveis (
+        titulo, finalidade, tipo, preco, bairro, cidade,
+        quartos, banheiros, vagas, area, descricao, corretor_id, criado_por
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+      RETURNING id, criado_em
+      `,
+      [
+        dados.titulo,
+        dados.finalidade,
+        dados.tipo,
+        dados.preco,
+        dados.bairro,
+        dados.cidade,
+        dados.quartos,
+        dados.banheiros,
+        dados.vagas,
+        dados.area,
+        dados.descricao,
+        dados.corretorId,
+        usuarioId,
+      ]
+    );
+
+    const imovel = rows[0];
+
+    for (const [indice, url] of urlsFotos.entries()) {
+      await cliente.query(
+        'INSERT INTO fotos_imovel (imovel_id, url, principal, ordem) VALUES ($1, $2, $3, $4)',
+        [imovel.id, url, indice === 0, indice + 1]
+      );
+    }
+
+    await cliente.query('COMMIT');
+    return { id: imovel.id, criado_em: imovel.criado_em, fotos: urlsFotos };
+  } catch (erro) {
+    await cliente.query('ROLLBACK').catch(() => {});
+    throw erro;
+  } finally {
+    cliente.release();
+  }
+}
+
+module.exports = { listar, buscarPorId, criar };
