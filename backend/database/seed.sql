@@ -18,6 +18,9 @@ INSERT INTO imoveis (titulo, finalidade, tipo, preco, bairro, cidade, quartos, b
   ('Apartamento 1 quarto no Itacorubi', 'venda', 'apartamento', 320000, 'Itacorubi', 'Florianópolis', 1, 1, 1, 45, 'Apartamento ideal para investimento ou primeira moradia.', 3);
 
 INSERT INTO fotos_imovel (imovel_id, url, principal, ordem)
-SELECT i.id, '/imoveis/' || i.tipo || '-' || n || '.jpg', (n = 1), n
-FROM imoveis i
+SELECT i.id, '/imoveis/' || i.tipo || '-' || ((i.posicao + n - 2) % 4 + 1) || '.jpg', (n = 1), n
+FROM (
+  SELECT id, tipo, ROW_NUMBER() OVER (PARTITION BY tipo ORDER BY id) AS posicao
+  FROM imoveis
+) AS i
 CROSS JOIN generate_series(1, 2) AS n;
