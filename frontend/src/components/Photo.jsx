@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Ico } from './Icons'
+import { fotoUrl } from '../services/api'
 
-// Usar key={src} ao trocar a foto para reiniciar o estado de erro.
 export default function Photo({ src, alt, className = 'ph', children }) {
   const [falhou, setFalhou] = useState(!src)
   return (
@@ -10,7 +10,7 @@ export default function Photo({ src, alt, className = 'ph', children }) {
       {falhou ? (
         <Ico name="home" size={44} />
       ) : (
-        <img src={src} alt={alt} loading="lazy" onError={() => setFalhou(true)} />
+        <img src={fotoUrl(src)} alt={alt} loading="lazy" onError={() => setFalhou(true)} />
       )}
     </div>
   )

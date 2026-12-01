@@ -11,7 +11,9 @@ export default function PropertyCard({ imovel: i }) {
         <span className={`badge${aluguel ? '' : ' venda'}`}>{aluguel ? 'Para alugar' : 'À venda'}</span>
       </Photo>
       <div className="card-b">
-        <h3>{i.titulo}</h3>
+        <h3 title={i.titulo}>
+          <Link className="card-link" to={`/imoveis/${i.id}`}>{i.titulo}</Link>
+        </h3>
         <p className="loc">{i.bairro}, {i.cidade}</p>
         <p className="feat">
           <span><Ico name="bed" size={16} />{plural(i.quartos, 'quarto', 'quartos')}</span>
@@ -20,7 +22,7 @@ export default function PropertyCard({ imovel: i }) {
         </p>
         <div className="card-f">
           <p className="price">{brl(i.preco)}{aluguel && <small> /mês</small>}</p>
-          <Link className="btn sm" to={`/imoveis/${i.id}`}>Ver detalhes</Link>
+          <span className="btn sm" aria-hidden="true">Ver detalhes</span>
         </div>
       </div>
     </article>
