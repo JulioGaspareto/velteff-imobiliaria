@@ -27,6 +27,11 @@ export function salvarSessao({ token, expira_em, usuario }) {
   window.dispatchEvent(new Event('velteff-sessao'))
 }
 
+export function atualizarUsuarioSessao(usuario) {
+  const sessao = lerSessao()
+  if (sessao) salvarSessao({ ...sessao, usuario: { ...sessao.usuario, ...usuario } })
+}
+
 export function encerrarSessao() {
   try {
     sessionStorage.removeItem(CHAVE)

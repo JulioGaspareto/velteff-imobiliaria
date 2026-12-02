@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const service = require('../services/auth.service');
 const { gerarHash, conferirSenha } = require('../utils/senha');
-const { limiteLogin, limiteCadastro } = require('../utils/limitador');
+const { limiteLogin, limiteCadastro, limiteTrocaSenha } = require('../utils/limitador');
 const { lerEmail, lerSoLetras, lerTelefone } = require('../utils/validacao');
 const config = require('../config/jwt');
 
@@ -125,4 +125,61 @@ async function eu(req, res, next) {
   }
 }
 
-module.exports = { login, cadastro, eu };
+async function atualizarPerfil(req, res, next) {
+  try {
+    const corpo = req.body || {};
+    const erros = [];
+    const nome = lerSoLetras(corpo, 'nome', 'nome', { min: 2, max: 100 }, erros);
+    const telefone = lerTelefone(corpo, 'telefone', { obrigatorio: false }, erros);
+
+    if (erros.length > 0) {
+      return res.status(400).json({ erro: 'Dados inválidos', detalhes: erros });
+    }
+
+    const usuario = await service.atualizarDados(req.usuario.id, { nome, telefone });
+    if (!usuario) return res.status(401).json({ erro: 'Usuário não encontrado ou inativo' });
+
+    res.json({ mensagem: 'Dados atualizados', usuario });
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+async function alterarSenha(req, res, next) {
+  try {
+    const chave = `usuario:${req.usuario.id}`;
+    const espera = limiteTrocaSenha.segundosBloqueado(chave);
+    if (espera > 0) return responderBloqueio(res, espera, 'troca de senha');
+
+    const corpo = req.body || {};
+    const senhaAtual = typeof corpo.senhaAtual === 'string' ? corpo.senhaAtual : '';
+    const novaSenha = typeof corpo.novaSenha === 'string' ? corpo.novaSenha : '';
+    const confirmacao = typeof corpo.confirmarSenha === 'string' ? corpo.confirmarSenha : '';
+    const erros = [];
+
+    if (senhaAtual.length === 0 || senhaAtual.length > 200) erros.push('informe a senha atual');
+    if (novaSenha.length < 8 || novaSenha.length > 200) erros.push('a nova senha deve ter pelo menos 8 caracteres');
+    else if (novaSenha !== confirmacao) erros.push('as senhas não conferem');
+    else if (novaSenha === senhaAtual) erros.push('a nova senha deve ser diferente da atual');
+
+    if (erros.length > 0) {
+      return res.status(400).json({ erro: 'Dados inválidos', detalhes: erros });
+    }
+
+    const hashAtual = await service.buscarHashPorId(req.usuario.id);
+    if (!hashAtual) return res.status(401).json({ erro: 'Usuário não encontrado ou inativo' });
+
+    if (!(await conferirSenha(senhaAtual, hashAtual))) {
+      limiteTrocaSenha.registrar(chave);
+      return res.status(400).json({ erro: 'A senha atual está incorreta' });
+    }
+
+    limiteTrocaSenha.limpar(chave);
+    await service.atualizarSenha(req.usuario.id, await gerarHash(novaSenha));
+    res.json({ mensagem: 'Senha alterada com sucesso' });
+  } catch (erro) {
+    next(erro);
+  }
+}
+
+module.exports = { login, cadastro, eu, atualizarPerfil, alterarSenha };

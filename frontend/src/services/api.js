@@ -49,6 +49,9 @@ export const enviarContato = (dados) => req('/contatos', { method: 'POST', body:
 export const enviarOferta = (dados) => req('/ofertas', { method: 'POST', body: dados })
 export const entrar = (email, senha) => req('/auth/login', { method: 'POST', body: { email, senha } })
 export const cadastrar = (dados) => req('/auth/cadastro', { method: 'POST', body: dados })
+export const lerPerfil = () => req('/auth/eu', { autenticado: true })
+export const salvarPerfil = (dados) => req('/auth/eu', { method: 'PATCH', body: dados, autenticado: true })
+export const trocarSenha = (dados) => req('/auth/eu/senha', { method: 'PUT', body: dados, autenticado: true })
 export const cadastrarImovel = (formData) => req('/imoveis', { method: 'POST', body: formData, autenticado: true })
 
 let cacheCorretores

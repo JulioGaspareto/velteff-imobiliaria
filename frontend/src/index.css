@@ -18,7 +18,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .nav a.active{border-color:var(--gold);opacity:1}
 .hdr-entrar{white-space:nowrap}
 .hdr-conta{display:flex;align-items:center;gap:12px}
-.hdr-ola{font-weight:500;max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdr-ola{font-weight:500;text-decoration:underline;text-underline-offset:4px;max-width:14ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .burger{display:none;background:none;border:0;color:#fff;padding:8px;cursor:pointer}
 @media(max-width:1100px){
   .burger{display:block;margin-left:0}.hdr-ola{display:none}
@@ -156,5 +156,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .alert.info{background:#e8f0fb;color:var(--navy)}
 .login{max-width:440px;margin-inline:auto}
 .login h2{display:flex;align-items:center;gap:8px}
+.perfil{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;align-items:start;max-width:900px;margin-inline:auto}
+.field input:disabled{background:var(--bg);color:var(--muted);cursor:not-allowed}
 .troca{text-align:center;color:var(--muted);font-size:.95rem}
 .troca a{color:var(--navy);font-weight:700;text-decoration:underline}

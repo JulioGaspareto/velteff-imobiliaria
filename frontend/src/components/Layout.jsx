@@ -37,7 +37,7 @@ export default function Layout() {
           </nav>
           {sessao ? (
             <div className="hdr-conta">
-              <span className="hdr-ola" title={sessao.usuario?.nome}>Olá, {sessao.usuario?.nome?.split(' ')[0]}</span>
+              <Link className="hdr-ola" to="/perfil" title="Meu perfil">Olá, {sessao.usuario?.nome?.split(' ')[0]}</Link>
               <button type="button" className="btn sm" onClick={sair}>Sair</button>
             </div>
           ) : (
@@ -71,6 +71,7 @@ export default function Layout() {
             {sessao ? (
               <>
                 <p>Olá, {sessao.usuario?.nome}</p>
+                <Link className="ftr-link" to="/perfil">Meu perfil</Link>
                 {ehEquipe(sessao) && <Link className="ftr-link" to="/admin/imoveis/novo">Cadastrar imóvel</Link>}
                 <button type="button" className="ftr-link ftr-sair" onClick={sair}>Sair</button>
               </>
