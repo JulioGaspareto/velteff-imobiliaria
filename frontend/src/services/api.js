@@ -1,20 +1,41 @@
-const BASE = `${import.meta.env.VITE_API_URL || 'http://localhost:3000'}/api`
+import { lerSessao, encerrarSessao } from './sessao'
 
-async function req(path, opts) {
+const ORIGEM = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+const BASE = `${ORIGEM}/api`
+
+async function req(path, { method = 'GET', body, autenticado = false } = {}) {
+  const headers = {}
+  if (body !== undefined && !(body instanceof FormData)) headers['Content-Type'] = 'application/json'
+  if (autenticado) {
+    const sessao = lerSessao()
+    if (sessao) headers.Authorization = `Bearer ${sessao.token}`
+  }
+
   let res
   try {
-    res = await fetch(BASE + path, { headers: { 'Content-Type': 'application/json' }, ...opts })
+    res = await fetch(BASE + path, {
+      method,
+      headers,
+      body: body === undefined || body instanceof FormData ? body : JSON.stringify(body),
+    })
   } catch {
     throw new Error('Não foi possível conectar ao servidor. Verifique se a API está rodando.')
   }
+
   const data = await res.json().catch(() => null)
   if (!res.ok) {
+    if (res.status === 401 && autenticado) encerrarSessao()
     const e = new Error(data?.erro || 'Erro inesperado. Tente novamente.')
     e.detalhes = data?.detalhes || []
     e.status = res.status
     throw e
   }
   return data
+}
+
+export function fotoUrl(url) {
+  if (!url) return ''
+  return url.startsWith('/uploads/') ? ORIGEM + url : url
 }
 
 export function listarImoveis(filtros = {}) {
@@ -24,7 +45,10 @@ export function listarImoveis(filtros = {}) {
   return req(`/imoveis${s ? `?${s}` : ''}`)
 }
 export const buscarImovel = (id) => req(`/imoveis/${encodeURIComponent(id)}`)
-export const enviarContato = (dados) => req('/contatos', { method: 'POST', body: JSON.stringify(dados) })
+export const enviarContato = (dados) => req('/contatos', { method: 'POST', body: dados })
+export const enviarOferta = (dados) => req('/ofertas', { method: 'POST', body: dados })
+export const entrar = (email, senha) => req('/auth/login', { method: 'POST', body: { email, senha } })
+export const cadastrarImovel = (formData) => req('/imoveis', { method: 'POST', body: formData, autenticado: true })
 
 let cacheCorretores
 export function listarCorretores() {
@@ -34,7 +58,3 @@ export function listarCorretores() {
   })
   return cacheCorretores
 }
-
-// Cadastro de imóvel: multipart/form-data (campos de texto + arquivos em "fotos").
-// Exige que o backend implemente POST /api/imoveis e responda 201 { id }.
-export const cadastrarImovel = (formData) => req('/imoveis', { method: 'POST', body: formData, headers: {} })

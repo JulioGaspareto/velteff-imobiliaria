@@ -10,7 +10,7 @@ async function criar({ nome, email, telefone, mensagem, imovelId }) {
     [nome, email, telefone, mensagem, imovelId]
   );
 
-  return { id: rows[0].id, criadoEm: rows[0].criado_em };
+  return rows[0];
 }
 
 module.exports = { criar };
