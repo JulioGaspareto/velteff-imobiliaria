@@ -7,6 +7,9 @@ import Detail from './pages/Detail'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import CadastrarImovel from './pages/CadastrarImovel'
+import Entrar from './pages/Entrar'
+import Anunciar from './pages/Anunciar'
+import RotaProtegida from './components/RotaProtegida'
 
 export default function App() {
   return (
@@ -18,7 +21,9 @@ export default function App() {
         <Route path="imoveis/:id" element={<Detail />} />
         <Route path="sobre" element={<About />} />
         <Route path="contato" element={<Contact />} />
-        <Route path="admin/imoveis/novo" element={<CadastrarImovel />} />
+        <Route path="anunciar" element={<Anunciar />} />
+        <Route path="entrar" element={<Entrar />} />
+        <Route path="admin/imoveis/novo" element={<RotaProtegida><CadastrarImovel /></RotaProtegida>} />
         <Route path="*" element={<Status error={{ message: 'Página não encontrada.', status: 404 }} />} />
       </Route>
     </Routes>

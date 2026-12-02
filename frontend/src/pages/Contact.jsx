@@ -4,9 +4,8 @@ import PageHero from '../components/PageHero'
 import { Ico } from '../components/Icons'
 import useAsync from '../services/useAsync'
 import { listarCorretores, enviarContato } from '../services/api'
-
-// Troque pelos perfis reais da imobiliária.
-const SOCIAL = [['instagram', 'Instagram', 'https://www.instagram.com'], ['facebook', 'Facebook', 'https://www.facebook.com'], ['youtube', 'YouTube', 'https://www.youtube.com']]
+import { REDES_SOCIAIS } from '../services/redes'
+import { LIMITES, semNumeros, valorLimitado, erroSoLetras } from '../services/validacao'
 
 export default function Contact() {
   const [sp] = useSearchParams()
@@ -14,10 +13,14 @@ export default function Contact() {
   const { data: corretores } = useAsync(listarCorretores, [])
   const [form, setForm] = useState({ nome: '', email: '', telefone: '', mensagem: imovelId ? `Olá! Tenho interesse no imóvel de código ${imovelId}.` : '' })
   const [estado, setEstado] = useState({ enviando: false, ok: false, erro: null })
-  const campo = (k) => ({ value: form[k], onChange: (e) => setForm({ ...form, [k]: e.target.value }) })
+  const [erroNome, setErroNome] = useState('')
+  const campo = (k) => ({ value: form[k], onChange: (e) => setForm({ ...form, [k]: k === 'nome' ? semNumeros(valorLimitado(e.target)) : valorLimitado(e.target) }) })
 
   async function enviar(e) {
     e.preventDefault()
+    const erro = erroSoLetras(form.nome, 'O nome', LIMITES.nome)
+    setErroNome(erro)
+    if (erro) return
     setEstado({ enviando: true, ok: false, erro: null })
     try {
       await enviarContato({ ...form, imovelId: imovelId || undefined })
@@ -34,10 +37,10 @@ export default function Contact() {
       <section className="sec wrap two">
         <form className="panel form" onSubmit={enviar}>
           <h2>Envie uma mensagem</h2>
-          <label className="field">Nome completo *<input required minLength={2} maxLength={100} autoComplete="name" {...campo('nome')} /></label>
+          <label className="field">Nome completo *<input required minLength={2} maxLength={100} autoComplete="name" {...campo('nome')} />{erroNome && <span className="err">{erroNome}</span>}</label>
           <label className="field">Seu e-mail *<input required type="email" maxLength={150} autoComplete="email" {...campo('email')} /></label>
           <label className="field">Telefone (opcional)<input type="tel" maxLength={20} autoComplete="tel" placeholder="(48) 99999-0000" {...campo('telefone')} /></label>
-          <label className="field">Mensagem *<textarea required minLength={5} maxLength={1000} {...campo('mensagem')} /></label>
+          <label className="field">Mensagem *<textarea required minLength={5} maxLength={LIMITES.descricao} {...campo('mensagem')} /><span className="count">{form.mensagem.length}/{LIMITES.descricao}</span></label>
           {estado.ok && <p className="alert ok" role="status">Mensagem enviada! Um corretor entrará em contato em breve.</p>}
           {estado.erro && (
             <div className="alert bad" role="alert">
@@ -61,7 +64,7 @@ export default function Contact() {
           <div className="panel">
             <h2>Siga a gente</h2>
             <div className="social">
-              {SOCIAL.map(([ico, nome, url]) => <a key={ico} href={url} target="_blank" rel="noopener noreferrer" aria-label={nome}><Ico name={ico} size={20} /></a>)}
+              {REDES_SOCIAIS.map(([ico, nome, url]) => <a key={ico} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${nome} (abre em nova aba)`} title={nome}><Ico name={ico} size={20} /></a>)}
             </div>
           </div>
         </div>

@@ -1,38 +1,16 @@
 const service = require('../services/contatos.service');
-
-const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const { lerSoLetras, lerEmail, lerTelefone, lerTexto } = require('../utils/validacao');
 
 async function criar(req, res, next) {
   try {
     const corpo = req.body || {};
     const erros = [];
 
-    const nome = typeof corpo.nome === 'string' ? corpo.nome.trim() : '';
-    const email = typeof corpo.email === 'string' ? corpo.email.trim() : '';
-    const mensagem = typeof corpo.mensagem === 'string' ? corpo.mensagem.trim() : '';
-    let telefone = null;
+    const nome = lerSoLetras(corpo, 'nome', 'nome', { min: 2, max: 100 }, erros);
+    const email = lerEmail(corpo, 'email', erros);
+    const telefone = lerTelefone(corpo, 'telefone', { obrigatorio: false }, erros);
+    const mensagem = lerTexto(corpo, 'mensagem', 'mensagem', { min: 5, max: 1000, obrigatorio: true }, erros);
     let imovelId = null;
-
-    if (nome.length < 2 || nome.length > 100) {
-      erros.push('nome é obrigatório e deve ter entre 2 e 100 caracteres');
-    }
-
-    if (!REGEX_EMAIL.test(email) || email.length > 150) {
-      erros.push('e-mail inválido');
-    }
-
-    if (mensagem.length < 5 || mensagem.length > 1000) {
-      erros.push('mensagem é obrigatória e deve ter entre 5 e 1000 caracteres');
-    }
-
-    if (corpo.telefone !== undefined && corpo.telefone !== null && corpo.telefone !== '') {
-      const digitos = typeof corpo.telefone === 'string' ? corpo.telefone.replace(/\D/g, '') : '';
-      if (digitos.length < 10 || digitos.length > 11) {
-        erros.push('telefone deve ter 10 ou 11 dígitos');
-      } else {
-        telefone = corpo.telefone.trim();
-      }
-    }
 
     if (corpo.imovelId !== undefined && corpo.imovelId !== null && corpo.imovelId !== '') {
       const id = Number(corpo.imovelId);
@@ -52,7 +30,7 @@ async function criar(req, res, next) {
     res.status(201).json({
       mensagem: 'Mensagem enviada com sucesso',
       id: criado.id,
-      criadoEm: criado.criadoEm,
+      criado_em: criado.criado_em,
     });
   } catch (erro) {
     if (erro.code === '23503') {
