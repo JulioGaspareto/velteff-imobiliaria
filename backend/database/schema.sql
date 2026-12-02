@@ -11,8 +11,9 @@ CREATE TABLE usuarios (
   id SERIAL PRIMARY KEY,
   nome VARCHAR(100) NOT NULL,
   email VARCHAR(150) NOT NULL,
+  telefone VARCHAR(20),
   senha_hash VARCHAR(255) NOT NULL,
-  papel VARCHAR(10) NOT NULL DEFAULT 'corretor' CHECK (papel IN ('admin', 'corretor')),
+  papel VARCHAR(10) NOT NULL DEFAULT 'cliente' CHECK (papel IN ('admin', 'corretor', 'cliente')),
   corretor_id INTEGER REFERENCES corretores (id) ON DELETE SET NULL,
   ativo BOOLEAN NOT NULL DEFAULT TRUE,
   criado_em TIMESTAMP NOT NULL DEFAULT NOW()

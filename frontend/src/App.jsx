@@ -8,6 +8,8 @@ import About from './pages/About'
 import Contact from './pages/Contact'
 import CadastrarImovel from './pages/CadastrarImovel'
 import Entrar from './pages/Entrar'
+import Cadastro from './pages/Cadastro'
+import { EQUIPE } from './services/papeis'
 import Anunciar from './pages/Anunciar'
 import RotaProtegida from './components/RotaProtegida'
 
@@ -23,7 +25,8 @@ export default function App() {
         <Route path="contato" element={<Contact />} />
         <Route path="anunciar" element={<Anunciar />} />
         <Route path="entrar" element={<Entrar />} />
-        <Route path="admin/imoveis/novo" element={<RotaProtegida><CadastrarImovel /></RotaProtegida>} />
+        <Route path="cadastro" element={<Cadastro />} />
+        <Route path="admin/imoveis/novo" element={<RotaProtegida papeis={EQUIPE}><CadastrarImovel /></RotaProtegida>} />
         <Route path="*" element={<Status error={{ message: 'Página não encontrada.', status: 404 }} />} />
       </Route>
     </Routes>
