@@ -158,5 +158,6 @@ button,input,select,textarea{font:inherit;color:inherit}
 .login h2{display:flex;align-items:center;gap:8px}
 .perfil{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;align-items:start;max-width:900px;margin-inline:auto}
 .field input:disabled{background:var(--bg);color:var(--muted);cursor:not-allowed}
+.publicado{margin-top:20px}
 .troca{text-align:center;color:var(--muted);font-size:.95rem}
 .troca a{color:var(--navy);font-weight:700;text-decoration:underline}

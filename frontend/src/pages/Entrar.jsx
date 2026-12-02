@@ -38,7 +38,11 @@ export default function Entrar() {
           <h2><Ico name="lock" size={22} /> Entrar na conta</h2>
           <label className="field">E-mail<input required type="email" maxLength={150} autoComplete="username" {...campo('email')} /></label>
           <label className="field">Senha<input required type="password" maxLength={200} autoComplete="current-password" {...campo('senha')} /></label>
-          {state?.de && !estado.erro && <p className="alert info" role="status">Faça login para acessar essa página.</p>}
+          {state?.de && !estado.erro && (
+            <p className="alert info" role="status">
+              {state.de === '/anunciar' ? 'Para anunciar o seu imóvel, entre na sua conta ou crie uma.' : 'Faça login para acessar essa página.'}
+            </p>
+          )}
           {estado.erro && <p className="alert bad" role="alert">{estado.erro.message}</p>}
           <button className="btn block" disabled={estado.enviando}>{estado.enviando ? 'Entrando…' : 'Entrar'}</button>
           <p className="troca">Ainda não tem conta? <Link to="/cadastro" state={state}>Cadastre-se</Link></p>

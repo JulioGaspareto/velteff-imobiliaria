@@ -46,7 +46,6 @@ export function listarImoveis(filtros = {}) {
 }
 export const buscarImovel = (id) => req(`/imoveis/${encodeURIComponent(id)}`)
 export const enviarContato = (dados) => req('/contatos', { method: 'POST', body: dados })
-export const enviarOferta = (dados) => req('/ofertas', { method: 'POST', body: dados })
 export const entrar = (email, senha) => req('/auth/login', { method: 'POST', body: { email, senha } })
 export const cadastrar = (dados) => req('/auth/cadastro', { method: 'POST', body: dados })
 export const lerPerfil = () => req('/auth/eu', { autenticado: true })

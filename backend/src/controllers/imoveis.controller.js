@@ -1,5 +1,6 @@
 const service = require('../services/imoveis.service');
 const { detectarTipoImagem, salvarImagens, apagarImagens } = require('../utils/arquivos');
+const { limiteAnuncioCliente } = require('../utils/limitador');
 const {
   FINALIDADES,
   TIPOS,
@@ -129,6 +130,12 @@ async function criar(req, res, next) {
   try {
     const erros = [];
     const dados = validarImovel(req.body || {}, erros);
+    if (req.usuario.papel === 'cliente' && dados.corretorId === null && !erros.some((e) => e.startsWith('corretor'))) {
+      erros.push('escolha o corretor que vai cuidar do seu imóvel');
+    }
+    if (dados.corretorId !== null && !(await service.corretorAtivo(dados.corretorId))) {
+      erros.push('corretor informado não existe ou não está ativo');
+    }
     const fotos = validarFotos(req.files || [], erros);
 
     if (erros.length > 0) {
@@ -138,6 +145,7 @@ async function criar(req, res, next) {
     salvos = await salvarImagens(fotos);
     const urls = salvos.map((nome) => `/uploads/${nome}`);
     const criado = await service.criar(dados, urls, req.usuario.id);
+    if (req.usuario.papel === 'cliente') limiteAnuncioCliente.registrar(`usuario:${req.usuario.id}`);
 
     res.status(201).location(`/api/imoveis/${criado.id}`).json(criado);
   } catch (erro) {
@@ -149,4 +157,14 @@ async function criar(req, res, next) {
   }
 }
 
-module.exports = { listar, buscarPorId, criar };
+function limitarCliente(req, res, next) {
+  if (req.usuario.papel !== 'cliente') return next();
+  const espera = limiteAnuncioCliente.segundosBloqueado(`usuario:${req.usuario.id}`);
+  if (espera === 0) return next();
+  res.set('Retry-After', String(espera));
+  return res.status(429).json({
+    erro: `Você atingiu o limite de anúncios por hora. Tente novamente em ${Math.ceil(espera / 60)} minuto(s).`,
+  });
+}
+
+module.exports = { listar, buscarPorId, criar, limitarCliente };

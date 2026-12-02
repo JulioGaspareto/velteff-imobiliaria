@@ -8,6 +8,6 @@ const router = Router();
 
 router.get('/', controller.listar);
 router.get('/:id', controller.buscarPorId);
-router.post('/', autenticar, autorizar('admin', 'corretor'), uploadFotos, controller.criar);
+router.post('/', autenticar, autorizar('admin', 'corretor', 'cliente'), controller.limitarCliente, uploadFotos, controller.criar);
 
 module.exports = router;

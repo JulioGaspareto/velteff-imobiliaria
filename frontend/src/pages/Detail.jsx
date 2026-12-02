@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import Photo from '../components/Photo'
 import Status from '../components/Status'
 import { Ico } from '../components/Icons'
@@ -9,11 +9,13 @@ import { brl } from '../services/format'
 
 export default function Detail() {
   const { id } = useParams()
+  const { state } = useLocation()
   const { loading, data: i, error, retry } = useAsync(() => buscarImovel(id), [id])
   const [sel, setSel] = useState(0)
 
   return (
     <div className="wrap">
+      {state?.publicado && !loading && !error && <p className="alert ok publicado" role="status">Anúncio publicado! Ele já aparece no site.</p>}
       <Status loading={loading} error={error} retry={retry}>
         {i && <Conteudo i={i} sel={sel} setSel={setSel} />}
       </Status>

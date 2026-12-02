@@ -30,6 +30,7 @@ function criarLimitador({ maximo, janelaMs }) {
 const limiteLogin = criarLimitador({ maximo: 5, janelaMs: 15 * 60 * 1000 });
 const limiteCadastro = criarLimitador({ maximo: 5, janelaMs: 60 * 60 * 1000 });
 
+const limiteAnuncioCliente = criarLimitador({ maximo: 5, janelaMs: 60 * 60 * 1000 });
 const limiteTrocaSenha = criarLimitador({ maximo: 5, janelaMs: 15 * 60 * 1000 });
 
-module.exports = { criarLimitador, limiteLogin, limiteCadastro, limiteTrocaSenha };
+module.exports = { criarLimitador, limiteLogin, limiteCadastro, limiteTrocaSenha, limiteAnuncioCliente };

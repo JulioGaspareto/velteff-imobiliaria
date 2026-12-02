@@ -24,7 +24,7 @@ export default function App() {
         <Route path="imoveis/:id" element={<Detail />} />
         <Route path="sobre" element={<About />} />
         <Route path="contato" element={<Contact />} />
-        <Route path="anunciar" element={<Anunciar />} />
+        <Route path="anunciar" element={<RotaProtegida><Anunciar /></RotaProtegida>} />
         <Route path="entrar" element={<Entrar />} />
         <Route path="cadastro" element={<Cadastro />} />
         <Route path="perfil" element={<RotaProtegida><Perfil /></RotaProtegida>} />

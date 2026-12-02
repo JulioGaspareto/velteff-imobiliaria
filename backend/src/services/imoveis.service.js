@@ -123,4 +123,9 @@ async function criar(dados, urlsFotos, usuarioId) {
   }
 }
 
-module.exports = { listar, buscarPorId, criar };
+async function corretorAtivo(id) {
+  const { rows } = await pool.query('SELECT 1 FROM corretores WHERE id = $1 AND ativo = TRUE', [id]);
+  return rows.length === 1;
+}
+
+module.exports = { listar, buscarPorId, criar, corretorAtivo };
